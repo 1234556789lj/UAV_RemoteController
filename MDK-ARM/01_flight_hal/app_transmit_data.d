@@ -49,3 +49,4 @@
 01_flight_hal\app_transmit_data.o: ./common/Com_tool.h
 01_flight_hal\app_transmit_data.o: ./interface/Int_SI24R1.h
 01_flight_hal\app_transmit_data.o: ../Core/Inc/spi.h
+01_flight_hal\app_transmit_data.o: application\App_receive_telemetry.h

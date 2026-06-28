@@ -1150,6 +1150,16 @@
               <FileType>5</FileType>
               <FilePath>.\application\App_transmit_data.h</FilePath>
             </File>
+            <File>
+              <FileName>App_receive_telemetry.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\application\App_receive_telemetry.c</FilePath>
+            </File>
+            <File>
+              <FileName>App_receive_telemetry.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\application\App_receive_telemetry.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -1194,6 +1204,16 @@
               <FileName>Int_joystick.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\interface\Int_joystick.h</FilePath>
+            </File>
+            <File>
+              <FileName>Int_OLED.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\interface\Int_OLED.c</FilePath>
+            </File>
+            <File>
+              <FileName>Int_OLED.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\interface\Int_OLED.h</FilePath>
             </File>
           </Files>
         </Group>

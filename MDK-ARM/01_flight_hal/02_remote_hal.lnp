@@ -40,10 +40,12 @@
 "01_flight_hal\app_freertos_task.o"
 "01_flight_hal\app_process_data.o"
 "01_flight_hal\app_transmit_data.o"
+"01_flight_hal\app_receive_telemetry.o"
 "01_flight_hal\int_ip5305t.o"
 "01_flight_hal\int_si24r1.o"
 "01_flight_hal\int_key.o"
 "01_flight_hal\int_joystick.o"
+"01_flight_hal\int_oled.o"
 --library_type=microlib --strict --scatter "01_flight_hal\02_remote_hal.sct"
 --summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
 --info sizes --info totals --info unused --info veneers

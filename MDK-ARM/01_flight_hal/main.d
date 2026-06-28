@@ -53,3 +53,7 @@
 01_flight_hal\main.o: ./interface/Int_Key.h
 01_flight_hal\main.o: ./common/Com_tool.h
 01_flight_hal\main.o: ./application/App_transmit_data.h
+01_flight_hal\main.o: ./application/App_receive_telemetry.h
+01_flight_hal\main.o: ./interface/Int_OLED.h
+01_flight_hal\main.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdlib.h
+01_flight_hal\main.o: D:\keil5\ARM\ARMCC\Bin\..\include\string.h

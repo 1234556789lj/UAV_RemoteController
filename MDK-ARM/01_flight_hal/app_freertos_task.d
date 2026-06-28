@@ -51,3 +51,8 @@
 01_flight_hal\app_freertos_task.o: ./interface/Int_Key.h
 01_flight_hal\app_freertos_task.o: ./common/Com_tool.h
 01_flight_hal\app_freertos_task.o: application\App_transmit_data.h
+01_flight_hal\app_freertos_task.o: application\App_receive_telemetry.h
+01_flight_hal\app_freertos_task.o: ./interface/Int_OLED.h
+01_flight_hal\app_freertos_task.o: ../Core/Inc/gpio.h
+01_flight_hal\app_freertos_task.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdlib.h
+01_flight_hal\app_freertos_task.o: D:\keil5\ARM\ARMCC\Bin\..\include\string.h
