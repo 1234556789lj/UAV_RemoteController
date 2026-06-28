@@ -93,14 +93,13 @@ uint8_t Int_SI24R1_Read_Buf(uint8_t reg, uint8_t *pBuf, uint8_t bytes)
 void Int_SI24R1_RX_Mode(void)
 {
 	CE_LOW;
-	Int_SI24R1_Write_Buf(SI24R1_WRITE_REG + RX_ADDR_P0, TX_ADDRESS, TX_ADR_WIDTH); // 接收设备接收通道0使用和发送设备相同的发送地址
-	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + EN_AA, 0x01);						   // 使能接收通道0自动应答
+	Int_SI24R1_Write_Buf(SI24R1_WRITE_REG + RX_ADDR_P0, TX_ADDRESS, TX_ADR_WIDTH); // 接收通道0地址
+	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + EN_AA, 0x01);						   // 使能通道0自动应答
 	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + EN_RXADDR, 0x01);					   // 使能接收通道0
-	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + RF_CH, 40);							   // 选择射频通道0x40
-	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + RX_PW_P0, TX_PLOAD_WIDTH);			   // 接收通道0选择和发送通道相同有效数据宽度
-	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + RF_SETUP, 0x06);					   // 数据传输率1Mbps，发射功率4dBm
+	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + RF_CH, CHANNEL_RF);					   // 射频信道（避开WiFi频段）
+	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + RX_PW_P0, TX_PLOAD_WIDTH);			   // 接收通道0有效数据宽度
+	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + RF_SETUP, RF_CONFIG);				   // 数据速率+发射功率
 	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + CONFIG, 0x0f);						   // CRC使能，16位CRC校验，上电，接收模式
-	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + STATUS, 0xff);						   // 清除所有的中断标志位
 	CE_HIGH;																	   // 拉高CE启动接收设备
 }
 
@@ -113,14 +112,14 @@ void Int_SI24R1_TX_Mode(void)
 {
 	CE_LOW;
 	Int_SI24R1_Write_Buf(SI24R1_WRITE_REG + TX_ADDR, TX_ADDRESS, TX_ADR_WIDTH);	   // 写入发送地址
-	Int_SI24R1_Write_Buf(SI24R1_WRITE_REG + RX_ADDR_P0, TX_ADDRESS, TX_ADR_WIDTH); // 为了应答接收设备，接收通道0地址和发送地址相同
+	Int_SI24R1_Write_Buf(SI24R1_WRITE_REG + RX_ADDR_P0, TX_ADDRESS, TX_ADR_WIDTH); // 接收通道0地址与发送地址相同（用于接收ACK）
 
-	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + EN_AA, 0x01);	   // 使能接收通道0自动应答
-	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + EN_RXADDR, 0x01);  // 使能接收通道0
-	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + SETUP_RETR, 0x0a); // 自动重发延时等待250us+86us，自动重发10次
-	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + RF_CH, 40);		   // 选择射频通道0x40
-	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + RF_SETUP, 0x06);   // 数据传输率1Mbps，发射功率4dBm
-	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + CONFIG, 0x0e);	   // CRC使能，16位CRC校验，上电
+	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + EN_AA, 0x01);		  // 使能通道0自动应答
+	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + EN_RXADDR, 0x01);	  // 使能接收通道0
+	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + SETUP_RETR, 0x2a);	  // 自动重发：500us+86us延迟，重试10次
+	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + RF_CH, CHANNEL_RF);	  // 射频信道
+	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + RF_SETUP, RF_CONFIG); // 数据速率+发射功率
+	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + CONFIG, 0x0e);		  // CRC使能，16位CRC校验，上电，发送模式
 	CE_HIGH;
 }
 
@@ -133,52 +132,70 @@ void Int_SI24R1_TX_Mode(void)
 uint8_t Int_SI24R1_RxPacket(uint8_t *rxbuf)
 {
 	uint8_t state;
-	state = Int_SI24R1_Read_Reg(STATUS);					// 读取状态寄存器的值
-	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + STATUS, state); // 清除RX_DS中断标志
+	state = Int_SI24R1_Read_Reg(STATUS); // 读取状态寄存器
 
 	if (state & RX_DR) // 接收到数据
 	{
-		Int_SI24R1_Read_Buf(SI24R1_READ_REG + RD_RX_PLOAD, rxbuf, TX_PLOAD_WIDTH);	 // 读取数据
-		Int_SI24R1_Write_Reg((uint8_t)(SI24R1_WRITE_REG + FLUSH_RX), (uint8_t)0xff); // 清除RX FIFO寄存器
+		Int_SI24R1_Read_Buf(SI24R1_READ_REG + RD_RX_PLOAD, rxbuf, TX_PLOAD_WIDTH); // 读取payload
+		Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + STATUS, RX_DR);					   // 仅清除RX_DR中断标志
+		Int_SI24R1_Write_Reg(FLUSH_RX, 0xff);									   // 清除RX FIFO
+
 		return 0;
 	}
-	return 1; // 没收到任何数据
+	// 未收到数据，也清除可能残留的中断标志
+	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + STATUS, RX_DR | TX_DS | MAX_RT);
+	return 1;
 }
 
 /********************************************************
 函数功能：发送一个数据包
 入口参数：txbuf:要发送的数据
-返回  值: 0: 发送成功 1: 发送失败
+返回  值：0发送成功，1发送失败
 *********************************************************/
 uint8_t Int_SI24R1_TxPacket(uint8_t *txbuf)
 {
 	uint8_t state;
-	CE_LOW;													  // CE拉低，使能SI24R1配置
-	Int_SI24R1_Write_Buf(WR_TX_PLOAD, txbuf, TX_PLOAD_WIDTH); // 写数据到TX FIFO,32个字节
-	CE_HIGH;												  // CE置高，使能发送
+	uint16_t timeout = 1000; // 超时计数
 
-	// 没有使用中断判断是否发送完成  => 使用轮询读取状态标志位
-	// while (IRQ == 1)
-	// 	;										 // 等待发送完成
+	CE_LOW;
+	Int_SI24R1_Write_Buf(WR_TX_PLOAD, txbuf, TX_PLOAD_WIDTH); // 写入TX FIFO
+	CE_HIGH;												  // CE置高，启动发送
 
-	state = Int_SI24R1_Read_Reg(STATUS); // 读取状态寄存器的值
-	while (((state & TX_DS) == 0) && ((state & MAX_RT) == 0))
+	/* 等待发送完成或达到最大重发次数 */
+	state = Int_SI24R1_Read_Reg(STATUS);
+	while (((state & TX_DS) == 0) && ((state & MAX_RT) == 0) && (--timeout))
 	{
-		state = Int_SI24R1_Read_Reg(STATUS);
 		vTaskDelay(1);
+		state = Int_SI24R1_Read_Reg(STATUS);
 	}
 
-	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + STATUS, state); // 清除TX_DS或MAX_RT中断标志
-	if (state & MAX_RT)										// 达到最大重发次数
+	/* 超时处理 */
+	if (timeout == 0)
 	{
-		Int_SI24R1_Write_Reg(FLUSH_TX, 0xff); // 清除TX FIFO寄存器
+		CE_LOW;
+		Int_SI24R1_Write_Reg(FLUSH_TX, 0xff);
+		CE_HIGH;
+		Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + STATUS, MAX_RT);
 		return 1;
 	}
-	if (state & TX_DS) // 发送完成
+
+	/* 清除本次发送相关的中断标志 */
+	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + STATUS, state & (TX_DS | MAX_RT));
+
+	if (state & MAX_RT) // 达到最大重发次数
+	{
+		CE_LOW;
+		Int_SI24R1_Write_Reg(FLUSH_TX, 0xff);
+		CE_HIGH;
+		return 1;
+	}
+
+	if (state & TX_DS) // 发送成功
 	{
 		return 0;
 	}
-	return 1; // 发送失败
+
+	return 1;
 }
 
 /********************************************************
@@ -225,5 +242,5 @@ void Int_SI24R1_Init(void)
 	}
 	// 初始化完成，设置默认模式为接收，每次发完数据切换为发送状态
 	Int_SI24R1_RX_Mode();
-	debug_printf("Remote SI24R1 init success\n");
+	debug_printf("SI24R1 init success\n");
 }

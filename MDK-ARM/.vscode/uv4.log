@@ -1,4 +1,3 @@
-*** Using Compiler 'V5.06 update 5 (build 528)', folder: 'D:\keil5\ARM\ARMCC\Bin'
-Build target '02_remote_hal'
-"01_flight_hal\02_remote_hal.axf" - 0 Error(s), 0 Warning(s).
-Build Time Elapsed:  00:00:01
+Load "01_flight_hal\\02_remote_hal.axf" 
+Erase Done.Programming Done.Verify OK.Application running ...
+Flash Load finished at 17:08:14

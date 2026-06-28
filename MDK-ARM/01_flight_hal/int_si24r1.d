@@ -34,7 +34,7 @@
 01_flight_hal\int_si24r1.o: ./common/Com_debug.h
 01_flight_hal\int_si24r1.o: ../Core/Inc/usart.h
 01_flight_hal\int_si24r1.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdio.h
-01_flight_hal\int_si24r1.o: ./freeRTOS/include/FreeRTOS.h
+01_flight_hal\int_si24r1.o: ./freeRTOS/include/freeRTOS.h
 01_flight_hal\int_si24r1.o: ./freeRTOS/FreeRTOSConfig.h
 01_flight_hal\int_si24r1.o: ./freeRTOS/include/projdefs.h
 01_flight_hal\int_si24r1.o: ./freeRTOS/include/portable.h
